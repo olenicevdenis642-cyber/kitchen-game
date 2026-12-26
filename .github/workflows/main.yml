@@ -78,7 +78,7 @@ jobs:
           spec = spec.replace("[app]", extra, 1)
           open("buildozer.spec", "w").write(spec)
           '
-          buildozer -v android debug > build.log 2>&1 || (grep -v "^# " build.log | tail -n 35 && exit 1)
+          buildozer -v android debug > build.log 2>&1 || (grep -B 25 "# Command failed:" build.log && exit 1)
           ls -lh bin/*.apk
 
       - name: Upload APK
