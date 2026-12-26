@@ -13,22 +13,13 @@ jobs:
 
       - name: Unpack game files
         run: |
-          unzip -o "игра 333(2).zip"
-          if [ -d "игра 333(2)" ]; then cp -r "игра 333(2)"/* .; fi
+          unzip -o *.zip
+          SUBDIR=$(find . -maxdepth 2 -name "main.py" -exec dirname {} \; | head -n 1)
+          if [ "$SUBDIR" != "." ]; then cp -r "$SUBDIR"/* .; fi
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-
-      - name: Install dependencies
+      - name: Prepare buildozer.spec
         run: |
-          sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
-          pip install buildozer cython==0.29.33
-
-      - name: Configure and Build APK
-        run: |
+          pip install buildozer
           yes | buildozer init
           sed -i 's/title = My Application/title = Кухня 3 в ряд/g' buildozer.spec
           sed -i 's/package.name = myapp/package.name = kitchenmatch3/g' buildozer.spec
@@ -37,11 +28,17 @@ jobs:
           sed -i 's/#icon.filename = %(source.dir)s\/data\/icon.png/icon.filename = images\/chef_1.jpg/g' buildozer.spec
           sed -i 's/source.include_exts = py,png,jpg,kv,atlas/source.include_exts = py,png,jpg,kv,atlas,json,wav,mp3/g' buildozer.spec
           python3 -c 'txt = open("buildozer.spec").read(); txt = "\n".join(["android.api = 33" if "android.api =" in l else ("android.accept_sdk_license = True" if "android.accept_sdk_license" in l else l) for l in txt.splitlines()]); open("buildozer.spec", "w").write(txt)'
-          yes | buildozer android debug
+
+      - name: Build with Buildozer
+        uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
+        with:
+          buildozer_version: master
+          command: buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Kitchen-Game-APK
-          path: bin/*.apk
+          path: ${{ steps.buildozer.outputs.filename }}
           
