@@ -34,9 +34,7 @@ jobs:
           yes | buildozer init
           CMDLINE_DIR=$(ls -d /usr/local/lib/android/sdk/cmdline-tools/* | head -n 1)
           sudo ln -sfn "$CMDLINE_DIR" /usr/local/lib/android/sdk/tools
-          NDK_DIR=$(ls -d /usr/local/lib/android/sdk/ndk/28* /usr/local/lib/android/sdk/ndk/27* 2>/dev/null | head -n 1)
           python3 -c '
-          import sys
           spec = open("buildozer.spec").read()
           spec = spec.replace("title = My Application", "title = Кухня 3 в ряд")
           spec = spec.replace("package.name = myapp", "package.name = kitchenmatch3")
@@ -44,11 +42,11 @@ jobs:
           spec = spec.replace("#android.permissions = INTERNET", "android.permissions = INTERNET,GET_ACCOUNTS")
           spec = spec.replace("#icon.filename = %(source.dir)s/data/icon.png", "icon.filename = images/chef_1.jpg")
           spec = spec.replace("source.include_exts = py,png,jpg,kv,atlas", "source.include_exts = py,png,jpg,kv,atlas,json,wav,mp3")
-          extra = f"[app]\nandroid.sdk_path = /usr/local/lib/android/sdk\nandroid.ndk_path = {sys.argv[1]}\nandroid.skip_update = True\nandroid.accept_sdk_license = True\nandroid.api = 33\np4a.branch = develop\n"
+          extra = "[app]\nandroid.sdk_path = /usr/local/lib/android/sdk\nandroid.skip_update = True\nandroid.accept_sdk_license = True\nandroid.api = 33\np4a.branch = develop\n"
           spec = spec.replace("[app]", extra, 1)
           open("buildozer.spec", "w").write(spec)
-          ' "$NDK_DIR"
-          yes | buildozer android debug
+          '
+          yes | buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
