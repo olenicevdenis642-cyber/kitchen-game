@@ -17,9 +17,20 @@ jobs:
           SUBDIR=$(find . -maxdepth 2 -name "main.py" -exec dirname {} \; | head -n 1)
           if [ "$SUBDIR" != "." ]; then cp -r "$SUBDIR"/* .; fi
 
-      - name: Prepare buildozer.spec
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
         run: |
-          pip install buildozer
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
+          pip install --upgrade pip setuptools wheel
+          pip install "cython<3.0" git+https://github.com
+
+      - name: Configure and Build APK
+        run: |
           yes | buildozer init
           sed -i 's/title = My Application/title = Кухня 3 в ряд/g' buildozer.spec
           sed -i 's/package.name = myapp/package.name = kitchenmatch3/g' buildozer.spec
@@ -27,18 +38,14 @@ jobs:
           sed -i 's/#android.permissions = INTERNET/android.permissions = INTERNET,GET_ACCOUNTS/g' buildozer.spec
           sed -i 's/#icon.filename = %(source.dir)s\/data\/icon.png/icon.filename = images\/chef_1.jpg/g' buildozer.spec
           sed -i 's/source.include_exts = py,png,jpg,kv,atlas/source.include_exts = py,png,jpg,kv,atlas,json,wav,mp3/g' buildozer.spec
-          python3 -c 'txt = open("buildozer.spec").read(); txt = "\n".join(["android.api = 33" if "android.api =" in l else ("android.accept_sdk_license = True" if "android.accept_sdk_license" in l else l) for l in txt.splitlines()]); open("buildozer.spec", "w").write(txt)'
-
-      - name: Build with Buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          buildozer_version: master
-          command: buildozer android debug
+          echo "android.api = 33" >> buildozer.spec
+          echo "android.build_tools = 33.0.2" >> buildozer.spec
+          echo "android.accept_sdk_license = True" >> buildozer.spec
+          yes | buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Kitchen-Game-APK
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
           
