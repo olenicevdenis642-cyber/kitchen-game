@@ -10,7 +10,6 @@ jobs:
     runs-on: ubuntu-22.04
     env:
       GRADLE_OPTS: "-Xmx4g -Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false"
-      CFLAGS: "-Wno-error=incompatible-function-pointer-types -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 
     steps:
       - name: Checkout repository
@@ -41,7 +40,7 @@ jobs:
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev patchelf gettext libsqlite3-dev libbz2-dev libreadline-dev ccache lld ninja-build libc6-i386 lib32stdc++6 lib32z1
+          sudo apt-get install -y build-essential git zip unzip autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev patchelf gettext libsqlite3-dev libbz2-dev libreadline-dev ccache lld ninja-build libc6-i386 lib32stdc++6 lib32z1
           pip install "pip<24.1" "setuptools<70" wheel
           pip install "cython==0.29.36" buildozer Pillow
 
