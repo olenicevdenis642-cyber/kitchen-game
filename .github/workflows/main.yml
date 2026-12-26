@@ -38,7 +38,11 @@ jobs:
           sed -i 's/#android.permissions = INTERNET/android.permissions = INTERNET,GET_ACCOUNTS/g' buildozer.spec
           sed -i 's/#icon.filename = %(source.dir)s\/data\/icon.png/icon.filename = images\/chef_1.jpg/g' buildozer.spec
           sed -i 's/source.include_exts = py,png,jpg,kv,atlas/source.include_exts = py,png,jpg,kv,atlas,json,wav,mp3/g' buildozer.spec
-          python3 -c 'txt = open("buildozer.spec").read(); txt = "\n".join(["android.api = 33" if "android.api =" in l else ("android.build_tools = 33.0.2" if "android.build_tools" in l else ("android.accept_sdk_license = True" if "android.accept_sdk_license" in l else l)) for l in txt.splitlines()]); open("buildozer.spec", "w").write(txt)'
+          NDK_DIR=$(ls -d /usr/local/lib/android/sdk/ndk/* | tail -n 1)
+          sed -i "s|#android.sdk_path =|android.sdk_path = /usr/local/lib/android/sdk|g" buildozer.spec
+          sed -i "s|#android.ndk_path =|android.ndk_path = $NDK_DIR|g" buildozer.spec
+          sed -i "s|#android.skip_update = False|android.skip_update = True|g" buildozer.spec
+          sed -i "s|#android.accept_sdk_license = False|android.accept_sdk_license = True|g" buildozer.spec
           yes | buildozer android debug
 
       - name: Upload APK
@@ -46,4 +50,4 @@ jobs:
         with:
           name: Kitchen-Game-APK
           path: bin/*.apk
-          
+
