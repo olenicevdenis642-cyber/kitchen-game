@@ -32,7 +32,8 @@ jobs:
           spec = spec.replace("#android.permissions = INTERNET", "android.permissions = INTERNET,GET_ACCOUNTS")
           spec = spec.replace("#icon.filename = %(source.dir)s/data/icon.png", "icon.filename = images/chef_1.jpg")
           spec = spec.replace("source.include_exts = py,png,jpg,kv,atlas", "source.include_exts = py,png,jpg,kv,atlas,json,wav,mp3")
-          spec = spec.replace("#android.accept_sdk_license = False", "android.accept_sdk_license = True")
+          extra = "[app]\nandroid.api = 33\nandroid.build_tools = 33.0.2\nandroid.accept_sdk_license = True\n"
+          spec = spec.replace("[app]", extra, 1)
           open("buildozer.spec", "w").write(spec)
           '
           yes | buildozer android debug
