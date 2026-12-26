@@ -74,7 +74,7 @@ jobs:
           if os.path.exists("icon.png"):
               spec = spec.replace("#icon.filename = %(source.dir)s/data/icon.png", "icon.filename = %(source.dir)s/icon.png")
           spec = spec.replace("source.include_exts = py,png,jpg,kv,atlas", "source.include_exts = py,png,jpg,kv,atlas,json,wav,mp3")
-          extra = "[app]\nandroid.sdk_path = /usr/local/lib/android/sdk\nandroid.ndk_path = /usr/local/lib/android/sdk/ndk/25.1.8937393\nandroid.skip_update = True\nandroid.accept_sdk_license = True\nandroid.api = 34\nandroid.build_tools = 34.0.0\nandroid.ndk = 25b\nandroid.archs = arm64-v8a, armeabi-v7a\np4a.branch = release-2024.01.21\n"
+          extra = "[app]\nandroid.sdk_path = /usr/local/lib/android/sdk\nandroid.ndk_path = /usr/local/lib/android/sdk/ndk/25.1.8937393\nandroid.skip_update = True\nandroid.accept_sdk_license = True\nandroid.api = 34\nandroid.build_tools = 34.0.0\nandroid.ndk = 25b\np4a.branch = release-2024.01.21\n"
           spec = spec.replace("[app]", extra, 1)
           open("buildozer.spec", "w").write(spec)
           '
