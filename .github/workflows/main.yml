@@ -7,7 +7,11 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
+    container:
+      image: kivy/buildozer:latest
+      options: --user root
+
     steps:
       - uses: actions/checkout@v4
 
@@ -17,24 +21,10 @@ jobs:
           SUBDIR=$(find . -maxdepth 2 -name "main.py" -exec dirname {} \; | head -n 1)
           if [ "$SUBDIR" != "." ]; then cp -r "$SUBDIR"/* .; fi
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
-          python -m pip install --upgrade "pip<24.1" "setuptools<70" wheel
-          python -m pip install "cython<3.0" buildozer
-
       - name: Configure and Build APK
         run: |
-          yes | python -m buildozer.scripts.client init
-          CMDLINE_DIR=$(ls -d /usr/local/lib/android/sdk/cmdline-tools/* | head -n 1)
-          sudo ln -sfn "$CMDLINE_DIR" /usr/local/lib/android/sdk/tools
-          python -c '
+          yes | buildozer init
+          python3 -c '
           spec = open("buildozer.spec").read()
           spec = spec.replace("title = My Application", "title = Кухня 3 в ряд")
           spec = spec.replace("package.name = myapp", "package.name = kitchenmatch3")
@@ -42,12 +32,10 @@ jobs:
           spec = spec.replace("#android.permissions = INTERNET", "android.permissions = INTERNET,GET_ACCOUNTS")
           spec = spec.replace("#icon.filename = %(source.dir)s/data/icon.png", "icon.filename = images/chef_1.jpg")
           spec = spec.replace("source.include_exts = py,png,jpg,kv,atlas", "source.include_exts = py,png,jpg,kv,atlas,json,wav,mp3")
-          extra = "[app]\nandroid.sdk_path = /usr/local/lib/android/sdk\nandroid.skip_update = True\nandroid.accept_sdk_license = True\nandroid.api = 34\nandroid.ndk = 25b\n"
-          spec = spec.replace("[app]", extra, 1)
+          spec = spec.replace("#android.accept_sdk_license = False", "android.accept_sdk_license = True")
           open("buildozer.spec", "w").write(spec)
           '
-          set -o pipefail
-          yes | python -m buildozer.scripts.client -v android debug 2>&1 | tee build.log || (tail -n 45 build.log && exit 1)
+          yes | buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
