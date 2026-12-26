@@ -38,11 +38,8 @@ jobs:
           sed -i 's/#android.permissions = INTERNET/android.permissions = INTERNET,GET_ACCOUNTS/g' buildozer.spec
           sed -i 's/#icon.filename = %(source.dir)s\/data\/icon.png/icon.filename = images\/chef_1.jpg/g' buildozer.spec
           sed -i 's/source.include_exts = py,png,jpg,kv,atlas/source.include_exts = py,png,jpg,kv,atlas,json,wav,mp3/g' buildozer.spec
-          NDK_DIR=$(ls -d /usr/local/lib/android/sdk/ndk/* | tail -n 1)
-          sed -i "s|#android.sdk_path =|android.sdk_path = /usr/local/lib/android/sdk|g" buildozer.spec
-          sed -i "s|#android.ndk_path =|android.ndk_path = $NDK_DIR|g" buildozer.spec
-          sed -i "s|#android.skip_update = False|android.skip_update = True|g" buildozer.spec
-          sed -i "s|#android.accept_sdk_license = False|android.accept_sdk_license = True|g" buildozer.spec
+          NDK_DIR=$(ls -d /usr/local/lib/android/sdk/ndk/28* | tail -n 1)
+          printf "\nandroid.sdk_path = /usr/local/lib/android/sdk\nandroid.ndk_path = %s\nandroid.skip_update = True\nandroid.accept_sdk_license = True\nandroid.api = 33\n" "$NDK_DIR" >> buildozer.spec
           yes | buildozer android debug
 
       - name: Upload APK
@@ -50,4 +47,3 @@ jobs:
         with:
           name: Kitchen-Game-APK
           path: bin/*.apk
-
