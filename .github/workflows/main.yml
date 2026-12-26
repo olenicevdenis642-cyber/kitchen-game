@@ -26,7 +26,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
-          pip install --upgrade pip setuptools wheel
+          pip install "pip<24.1" "setuptools<70" wheel
           pip install "cython<3.0" buildozer
 
       - name: Configure and Build APK
@@ -42,7 +42,7 @@ jobs:
           spec = spec.replace("#android.permissions = INTERNET", "android.permissions = INTERNET,GET_ACCOUNTS")
           spec = spec.replace("#icon.filename = %(source.dir)s/data/icon.png", "icon.filename = images/chef_1.jpg")
           spec = spec.replace("source.include_exts = py,png,jpg,kv,atlas", "source.include_exts = py,png,jpg,kv,atlas,json,wav,mp3")
-          extra = "[app]\nandroid.sdk_path = /usr/local/lib/android/sdk\nandroid.skip_update = True\nandroid.accept_sdk_license = True\nandroid.api = 33\np4a.branch = develop\n"
+          extra = "[app]\nandroid.sdk_path = /usr/local/lib/android/sdk\nandroid.skip_update = True\nandroid.accept_sdk_license = True\nandroid.api = 34\np4a.branch = develop\n"
           spec = spec.replace("[app]", extra, 1)
           open("buildozer.spec", "w").write(spec)
           '
