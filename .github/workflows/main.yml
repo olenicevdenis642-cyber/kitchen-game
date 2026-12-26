@@ -37,6 +37,7 @@ jobs:
           python -c 'import buildozer, pathlib; p = pathlib.Path(buildozer.__file__).parent / "targets" / "android.py"; p.write_text(p.read_text().replace("38.0.0rc2", "34.0.0"))'
           SDK_ROOT="/usr/local/lib/android/sdk"
           SDKM=$(find "$SDK_ROOT" -name "sdkmanager" | head -n 1)
+          sudo ln -sfn "$(dirname "$(dirname "$SDKM")")" "$SDK_ROOT/tools"
           yes | "$SDKM" --sdk_root="$SDK_ROOT" "build-tools;34.0.0" "platforms;android-34"
           yes | python -m buildozer.scripts.client init
           python -c '
